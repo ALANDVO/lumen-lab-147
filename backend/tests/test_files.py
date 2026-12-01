@@ -65,3 +65,46 @@ def test_list_files_health_endpoint():
     data = response.json()
     assert data["status"] == "ok"
     assert "message" in data
+
+def test_list_files_share_link():
+    """Test generating a share link for a directory."""
+    response = client.get("/api/share-link?path=.")
+    assert response.status_code == 200
+    data = response.json()
+    assert "path" in data
+    assert "share_url" in data
+    assert "folder_context" in data
+    assert "total_files" in data["folder_context"]
+    assert "total_dirs" in data["folder_context"]
+    assert "items" in data["folder_context"]
+    assert data["folder_context"]["total_files"] > 0
+
+
+def test_list_files_share_link_path_traversal_blocked():
+    """Test that path traversal outside workspace is blocked for share link."""
+    response = client.get("/api/share-link?path=/etc")
+    assert response.status_code == 400
+    data = response.json()
+    assert "outside allowed directory" in data["detail"]
+
+
+def test_list_files_share_link_not_a_directory():
+    """Test that pointing to a file returns 400 for share link."""
+    import tempfile
+    import os
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False) as f:
+        f.write("test")
+        tmp_path = f.name
+    try:
+        response = client.get(f"/api/share-link?path={tmp_path}")
+        assert response.status_code == 400
+    finally:
+        os.unlink(tmp_path)
+
+
+def test_list_files_share_link_nonexistent():
+    """Test that nonexistent path outside workspace returns 400 for share link."""
+    response = client.get("/api/share-link?path=/nonexistent/path")
+    assert response.status_code == 400
+    data = response.json()
+    assert "outside allowed directory" in data["detail"]

@@ -61,3 +61,38 @@ def list_files(path: str = Query(..., description="Path to directory to list")):
 def health():
     """Health check endpoint."""
     return {"status": "ok", "message": "File browser API is running"}
+
+@app.get("/api/share-link", tags=["file-browser"])
+def share_link(path: str = Query(..., description="Path to generate share link for")):
+    """Generate a shareable link for the given path."""
+    # Resolve and validate path to prevent directory traversal
+    resolved = Path(path).resolve()
+    base = Path(".").resolve()
+    
+    # Ensure resolved path is within the base directory
+    try:
+        resolved.relative_to(base)
+    except ValueError:
+        raise HTTPException(status_code=400, detail=f"Path outside allowed directory: {path}")
+    
+    target = resolved
+    
+    if not target.exists():
+        raise HTTPException(status_code=404, detail=f"Path not found: {path}")
+    
+    if not target.is_dir():
+        raise HTTPException(status_code=400, detail=f"Path is not a directory: {path}")
+    
+    # Build share link with full folder context (addresses issue #698)
+    items = _list_dir_recursive(target, max_depth=3)
+    share_url = f"/share/{path.replace('/', '_')}"
+    
+    return {
+        "path": str(target),
+        "share_url": share_url,
+        "folder_context": {
+            "total_files": sum(1 for item in items if item["is_file"]),
+            "total_dirs": sum(1 for item in items if item["is_dir"]),
+            "items": items
+        }
+    }
