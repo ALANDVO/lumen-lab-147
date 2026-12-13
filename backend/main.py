@@ -2,6 +2,7 @@
 
 from fastapi import FastAPI, Query, HTTPException
 from pathlib import Path
+import os
 
 app = FastAPI(
     title="lumen-lab-147 File Browser API",
@@ -90,6 +91,7 @@ def share_link(path: str = Query(..., description="Path to generate share link f
     return {
         "path": str(target),
         "share_url": share_url,
+        "path_normalized": os.path.normpath(str(target)),
         "folder_context": {
             "total_files": sum(1 for item in items if item["is_file"]),
             "total_dirs": sum(1 for item in items if item["is_dir"]),
