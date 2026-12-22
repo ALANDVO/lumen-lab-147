@@ -9,8 +9,13 @@
       "acceptance": [
         "Run checks, fix failures, and implement the next planned feature"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "backend/main.py - share link endpoint with folder_context",
+        "backend/tests/test_files.py - added test_list_files_share_link_absolute_path"
+      ],
+      "tests": [
+        "backend/tests/test_files.py::test_list_files_share_link_absolute_path"
+      ]
     }
   ]
 }
