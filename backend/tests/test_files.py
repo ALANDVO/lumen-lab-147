@@ -108,3 +108,18 @@ def test_list_files_share_link_nonexistent():
     assert response.status_code == 400
     data = response.json()
     assert "outside allowed directory" in data["detail"]
+
+
+def test_list_files_share_link_absolute_path():
+    """Test generating a share link for a directory with absolute path."""
+    response = client.get("/api/share-link?path=/var/lib/alan-portfolio/workspaces/alan/lumen-lab-147")
+    assert response.status_code == 200
+    data = response.json()
+    assert "path" in data
+    assert "share_url" in data
+    assert "folder_context" in data
+    assert "total_files" in data["folder_context"]
+    assert "total_dirs" in data["folder_context"]
+    assert "items" in data["folder_context"]
+    assert data["folder_context"]["total_files"] > 0
+    assert data["path"] == "/var/lib/alan-portfolio/workspaces/alan/lumen-lab-147"
