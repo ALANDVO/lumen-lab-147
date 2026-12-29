@@ -86,7 +86,7 @@ def share_link(path: str = Query(..., description="Path to generate share link f
     
     # Build share link with full folder context (addresses issue #698)
     items = _list_dir_recursive(target, max_depth=3)
-    share_url = f"/share/{path.replace('/', '_')}"
+    share_url = f"/share/{str(resolved).replace('/', '_')}"
     
     return {
         "path": str(target),
